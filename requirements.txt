@@ -1,0 +1,11 @@
+fastapi>=0.118.0
+uvicorn[standard]>=0.34.0
+python-socketio>=5.12.1
+sqlalchemy[asyncio]>=2.0.38
+asyncpg>=0.30.0
+aiosqlite>=0.21.0
+pydantic[email]>=2.10.0
+pydantic-settings>=2.8.0
+pyjwt>=2.10.1
+pwdlib[argon2]>=0.2.1
+redis>=5.2.0
