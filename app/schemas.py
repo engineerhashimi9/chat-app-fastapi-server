@@ -8,7 +8,7 @@ def _strip_required(value: str) -> str:
     return stripped
 
 
-# ---- Auth ----
+# Authentication
 
 class RegisterRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=50)
@@ -53,7 +53,7 @@ class MeResponse(BaseModel):
     user: UserOut
 
 
-# ---- Rooms & Messages ----
+# Rooms and messages
 
 class RoomOut(BaseModel):
     id: int
@@ -132,7 +132,7 @@ class MessagesListResponse(BaseModel):
     has_more: bool
 
 
-# ---- Contacts ----
+# Contacts
 
 class ContactOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

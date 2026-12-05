@@ -18,8 +18,9 @@ logger = logging.getLogger(__name__)
 
 
 def _extract_token(environ: dict, auth: Any) -> str | None:
-    if isinstance(auth, dict) and isinstance(auth.get("token"), str):
-        return auth["token"]
+    auth_token = auth.get("token") if isinstance(auth, dict) else None
+    if isinstance(auth_token, str):
+        return auth_token
 
     header = environ.get("HTTP_AUTHORIZATION", "")
     parts = header.split()

@@ -12,17 +12,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    secret_key: str = Field(..., min_length=16,
-                            alias="SECRET_KEY",)
+    secret_key: str = Field(..., min_length=16, alias="SECRET_KEY")
     database_url: str = Field(
         default="sqlite+aiosqlite:///./users.db",
         alias="DATABASE_URL",
     )
-    cors_allowed_origins: str = Field(
-        default="*", alias="CORS_ALLOWED_ORIGINS")
+    cors_allowed_origins: str = Field(default="*", alias="CORS_ALLOWED_ORIGINS")
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
-    token_max_age_seconds: int = Field(
-        default=86400, alias="TOKEN_MAX_AGE_SECONDS")
+    token_max_age_seconds: int = Field(default=86400, alias="TOKEN_MAX_AGE_SECONDS")
     auto_create_tables: bool = Field(default=True, alias="AUTO_CREATE_TABLES")
     db_ssl: bool = Field(default=False, alias="DB_SSL")
     redis_url: str | None = Field(default=None, alias="REDIS_URL")
@@ -45,8 +42,13 @@ class Settings(BaseSettings):
             if self.db_ssl or (sslmode and sslmode.lower() != "disable"):
                 connect_args["ssl"] = "require"
             url = urlunsplit(
-                (parts.scheme, parts.netloc, parts.path,
-                 urlencode(query_items), parts.fragment)
+                (
+                    parts.scheme,
+                    parts.netloc,
+                    parts.path,
+                    urlencode(query_items),
+                    parts.fragment,
+                )
             )
 
         return url, connect_args

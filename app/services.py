@@ -95,10 +95,9 @@ async def get_or_create_direct_room(
         is_group=False,
         direct_key=key,
     )
-    room.user_memberships.extend([
-        UserRoom(user_id=user.id),
-        UserRoom(user_id=receiver.id),
-    ])
+    room.user_memberships.extend(
+        [UserRoom(user_id=user.id), UserRoom(user_id=receiver.id)]
+    )
     db.add(room)
 
     try:
