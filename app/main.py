@@ -1,11 +1,12 @@
 from contextlib import asynccontextmanager
 import logging
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import socketio
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -25,12 +26,14 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    if settings.auto_create_tables:
-        await init_db()
-        logger.info("Database tables ready.")
-    yield
-    await engine.dispose()
-    logger.info("Database connection pool closed.")
+    try:
+        if settings.auto_create_tables:
+            await init_db()
+            logger.info("Database tables ready.")
+        yield
+    finally:
+        await engine.dispose()
+        logger.info("Database connection pool closed.")
 
 
 fastapi_app = FastAPI(
@@ -42,16 +45,22 @@ fastapi_app = FastAPI(
 fastapi_app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
-    allow_credentials=settings.cors_allowed_origins != "*",
+    allow_credentials=settings.cors_origins_list != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-@fastapi_app.exception_handler(HTTPException)
-async def http_exception_handler(_request: Request, exc: HTTPException) -> JSONResponse:
+@fastapi_app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(
+    _request: Request, exc: StarletteHTTPException
+) -> JSONResponse:
     message = exc.detail if isinstance(exc.detail, str) else "Request failed."
-    return JSONResponse(status_code=exc.status_code, content={"error": message})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": message},
+        headers=exc.headers,
+    )
 
 
 @fastapi_app.exception_handler(RequestValidationError)

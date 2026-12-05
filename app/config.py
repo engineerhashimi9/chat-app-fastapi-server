@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field
@@ -19,14 +20,16 @@ class Settings(BaseSettings):
     )
     cors_allowed_origins: str = Field(default="*", alias="CORS_ALLOWED_ORIGINS")
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
-    token_max_age_seconds: int = Field(default=86400, alias="TOKEN_MAX_AGE_SECONDS")
+    token_max_age_seconds: int = Field(
+        default=86400, gt=0, alias="TOKEN_MAX_AGE_SECONDS"
+    )
     auto_create_tables: bool = Field(default=True, alias="AUTO_CREATE_TABLES")
     db_ssl: bool = Field(default=False, alias="DB_SSL")
     redis_url: str | None = Field(default=None, alias="REDIS_URL")
 
-    def resolved_database_config(self) -> tuple[str, dict]:
+    def resolved_database_config(self) -> tuple[str, dict[str, Any]]:
         url = self.database_url.strip()
-        connect_args: dict = {}
+        connect_args: dict[str, Any] = {}
 
         if url.startswith("sqlite:///") and not url.startswith("sqlite+aiosqlite:///"):
             url = url.replace("sqlite:///", "sqlite+aiosqlite:///", 1)
@@ -37,8 +40,14 @@ class Settings(BaseSettings):
 
         if url.startswith("postgresql+asyncpg://"):
             parts = urlsplit(url)
-            query_items = dict(parse_qsl(parts.query))
-            sslmode = query_items.pop("sslmode", None)
+            query_items = parse_qsl(parts.query, keep_blank_values=True)
+            sslmode = next(
+                (value for key, value in reversed(query_items) if key == "sslmode"),
+                None,
+            )
+            query_items = [
+                (key, value) for key, value in query_items if key != "sslmode"
+            ]
             if self.db_ssl or (sslmode and sslmode.lower() != "disable"):
                 connect_args["ssl"] = "require"
             url = urlunsplit(
@@ -46,7 +55,7 @@ class Settings(BaseSettings):
                     parts.scheme,
                     parts.netloc,
                     parts.path,
-                    urlencode(query_items),
+                    urlencode(query_items, doseq=True),
                     parts.fragment,
                 )
             )

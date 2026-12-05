@@ -153,7 +153,9 @@ async def handle_typing(sid: str, data: Any) -> None:
 
     user_id: int = session["user_id"]
     room_id: int = data["room_id"]
-    is_typing = bool(data.get("is_typing", True))
+    is_typing = data.get("is_typing", True)
+    if not isinstance(is_typing, bool):
+        return
 
     async with async_session_factory() as db:
         if not await is_room_member(db, user_id, room_id):

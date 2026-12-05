@@ -146,5 +146,12 @@ async def save_and_broadcast_message(
         return None, "Could not save message.", 500
 
     payload = serialize_message(message, author=user)
-    await sio.emit("new_message", payload, room=f"chat_{room_id}")
+    try:
+        await sio.emit("new_message", payload, room=f"chat_{room_id}")
+    except Exception:
+        logger.exception(
+            "Message saved but realtime broadcast failed: room_id=%s message_id=%s",
+            room_id,
+            message.id,
+        )
     return payload, None, 201
